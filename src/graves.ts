@@ -7,6 +7,7 @@
  */
 
 import type { Grave } from './world/hands.ts';
+import { renumber24 } from './world/renumber.ts';
 
 export const GRAVES_KEY = 'privateer:graves';
 /** Graves kept, newest first. */
@@ -26,11 +27,14 @@ export const cleanEpitaph = (text: string) => text.replace(/\s+/g, ' ').trim().s
 /** A grave's epitaph changed. */
 export const withEpitaph = (graves: Grave[], id: string, text: string): Grave[] => graves.map((g) => (g.id === id ? { ...g, epitaph: cleanEpitaph(text) || g.epitaph } : g));
 
+/** A grave dug before the lanes stopped crossing land, put where its day-step is numbered now. */
+export const forwardGrave = (g: Grave): Grave => (g.sea === 24 ? g : { ...g, node: renumber24(g.node), sea: 24 });
+
 /** Browser storage can refuse or be missing: graves are a keepsake, never a reason to fail. */
 export function loadGraves(): Grave[] {
   try {
     const raw = JSON.parse(localStorage.getItem(GRAVES_KEY) ?? '[]');
-    return Array.isArray(raw) ? raw.filter((g) => g && typeof g.id === 'string' && Number.isInteger(g.node)) : [];
+    return Array.isArray(raw) ? raw.filter((g) => g && typeof g.id === 'string' && Number.isInteger(g.node)).map(forwardGrave) : [];
   } catch {
     return [];
   }

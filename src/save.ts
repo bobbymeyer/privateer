@@ -10,8 +10,9 @@
 import type { WorldState } from './world/world.ts';
 import { muster } from './world/hands.ts';
 import { startingStanding } from './world/peoples.ts';
+import { renumber24 } from './world/renumber.ts';
 
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /** From each version to the next, since the voyage was simplified (12): a run in progress shouldn't be lost to an update. */
 const MIGRATIONS: Record<number, (w: Record<string, unknown>) => Record<string, unknown>> = {
@@ -37,6 +38,12 @@ const MIGRATIONS: Record<number, (w: Record<string, unknown>) => Record<string, 
   21: (w) => ({ ...w, monkeys: 0, parrots: 0 }),
   // 22 → 23: no pressed men, soldiers or jail-hands, no silk.
   22: (w) => ({ ...w, silk: 0, pressed: 0, pressedSince: 0, pressedFrom: [], soldiers: 0, jailed: 0 }),
+  // 23 → 24: the sea lanes stopped crossing land, and the day-steps were numbered afresh: the ship, and where each hand of note died.
+  23: (w) => ({
+    ...w,
+    player: renumber24(w.player as number),
+    hands: (w.hands as { dead?: { node: number } | null }[]).map((h) => (h.dead ? { ...h, dead: { ...h.dead, node: renumber24(h.dead.node) } } : h)),
+  }),
 };
 
 export const SAVE_KEY = 'privateer:run';

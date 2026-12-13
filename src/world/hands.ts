@@ -214,6 +214,8 @@ export interface Grave {
   date: string;
   cause: string;
   epitaph: string;
+  /** The sea it was numbered in: 24 since the lanes stopped crossing land. A grave without it is renumbered on loading. */
+  sea?: number;
 }
 
 /** Epitaphs a Protestant crew of the 1580s might cut on a board, or say over the side. */
@@ -232,8 +234,8 @@ export const EPITAPHS = [
 export function gravesOf(s: WorldState, seed: number, date: (turn: number) => string, shipName: string, place: string): Grave[] {
   const graves: Grave[] = s.hands
     .filter((h) => h.dead && h.dead.cause !== 'went down with the ship')
-    .map((h, i) => ({ id: `${seed}:${h.role}:${h.dead!.turn}`, node: h.dead!.node, place: h.dead!.place, name: h.name, title: ROLE[h.role].title, date: date(h.dead!.turn), cause: h.dead!.cause, epitaph: EPITAPHS[(seed + i * 3) % EPITAPHS.length] }));
-  if (s.sunk) graves.push({ id: `${seed}:ship:${s.turn}`, node: s.player, place, name: `a ${shipName}`, title: 'lost with her hands', date: date(s.turn), cause: s.reckoning?.outcome === 'sunk' ? 'a fight' : 'too few hands to work her', epitaph: EPITAPHS[seed % EPITAPHS.length] });
+    .map((h, i) => ({ id: `${seed}:${h.role}:${h.dead!.turn}`, node: h.dead!.node, place: h.dead!.place, name: h.name, title: ROLE[h.role].title, date: date(h.dead!.turn), cause: h.dead!.cause, epitaph: EPITAPHS[(seed + i * 3) % EPITAPHS.length], sea: 24 }));
+  if (s.sunk) graves.push({ id: `${seed}:ship:${s.turn}`, node: s.player, place, name: `a ${shipName}`, title: 'lost with her hands', date: date(s.turn), cause: s.reckoning?.outcome === 'sunk' ? 'a fight' : 'too few hands to work her', epitaph: EPITAPHS[seed % EPITAPHS.length], sea: 24 });
   return graves;
 }
 
