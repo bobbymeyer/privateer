@@ -568,10 +568,10 @@ npm run dev                  # the browser version, http://localhost:5173
 npm run build                # static build in dist/
 npm run check                # svelte-check and TypeScript
 
-npm test                     # the rules and the voyage, 244 tests
+npm test                     # the rules and the voyage, 248 tests
 npm run sim                  # card bots × 2000 fights (--target privateer, --ship sloop)
 npm run voyage               # whole voyages with a captain bot (see balance)
-npm run world -- ne.geojson  # rebuild the world graph from Natural Earth (1:10m)
+npm run world -- ne.geojson  # rebuild the world graph from Natural Earth (1:10m); reads coast.json, so build that first
 npm run coast -- ne.geojson  # rebuild the coastline the browser draws (1:50m)
 npm run bake                 # survey the sea and pack it for the browser (after either of those, or a change to ports, lanes or landmarks)
 ```
@@ -584,6 +584,14 @@ survey's own order, the coastline as one path at the chart's scale), and
 `survey.test.ts` proves the packing is the same sea and not stale. On an
 emulated mid-range phone (1.6 Mbps, 150 ms, CPU 4× slower), served gzipped:
 270 KB → 163 KB, first paint 1.9 s → 0.3 s, ready to play 4.0 s → 1.4 s.
+
+**No lane over land.** The world build drops any leg that touches land, as
+the 1:10m or the chart's coastline has it, wherever the sea goes round it in
+a few legs; the few that stay are the only way into a narrow sound (the
+hand-traced straits). A node those cut off keeps its number with no legs.
+The day-steps along the lanes were numbered afresh when this landed (save
+24): `world/renumber.ts` and `data/renumber-24.json` bring an older run's
+ship, its dead and the graves forward to where they are now.
 
 **Accessibility.** Every action works from the keyboard. Each event, sail,
 fight, reckoning and the end are modal dialogs named by their heading: focus

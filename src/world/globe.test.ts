@@ -23,8 +23,13 @@ const hops = (from: number) => {
   return d;
 };
 
-test('one ocean: every node reaches every other', () => {
-  assert.ok(!hops(0).includes(-1));
+test('one ocean: every node with legs reaches every other', () => {
+  const d = hops(0);
+  const cut = nodes.map((_, i) => i).filter((i) => d[i] < 0);
+  // Cut off only where a leg over land was let go, and kept in the numbering
+  // with no legs of their own, so saves and graves keep their node ids.
+  for (const i of cut) assert.equal(adj[i].length, 0, `node ${i} has legs but is cut off`);
+  assert.ok(cut.length <= 4, `${cut.length} nodes cut off`);
 });
 
 test('the coast is where the nodes are', () => {
